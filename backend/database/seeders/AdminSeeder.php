@@ -10,16 +10,19 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@huzeyfatech.com'],
             [
-                'name'     => 'Huzeyfa Admin',
-                'email'    => 'admin@huzeyfatech.com',
-                'phone'    => '+251900000000',
+                'name' => 'Huzeyfa Admin',
+                'email' => 'admin@huzeyfatech.com',
+                'phone' => '+251900000000',
                 'password' => Hash::make('Admin@12345'),
-                'role'     => 'admin',
-                'is_active'=> true,
+                'role' => 'admin',
+                'is_active' => true,
             ]
         );
+
+        // Assign admin role
+        $admin->assignRole('admin');
     }
 }

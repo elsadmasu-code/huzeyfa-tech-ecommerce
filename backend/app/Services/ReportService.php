@@ -17,12 +17,12 @@ class ReportService
             ->first();
 
         return [
-            'total_orders'  => $orders->total_orders ?? 0,
-            'gross_sales'   => $orders->gross_sales ?? 0,
-            'discounts'     => $orders->discounts ?? 0,
+            'total_orders' => $orders->total_orders ?? 0,
+            'gross_sales' => $orders->gross_sales ?? 0,
+            'discounts' => $orders->discounts ?? 0,
             'delivery_fees' => $orders->delivery_fees ?? 0,
-            'net_sales'     => $orders->net_sales ?? 0,
-            'avg_order'     => $orders->total_orders > 0 ? ($orders->net_sales / $orders->total_orders) : 0,
+            'net_sales' => $orders->net_sales ?? 0,
+            'avg_order' => $orders->total_orders > 0 ? ($orders->net_sales / $orders->total_orders) : 0,
         ];
     }
 
@@ -31,8 +31,8 @@ class ReportService
         return DB::table('order_items')
             ->join('orders', 'orders.id', '=', 'order_items.order_id')
             ->whereNotIn('orders.status', ['cancelled'])
-            ->select('product_name', DB::raw('SUM(quantity) as units_sold'), DB::raw('SUM(subtotal) as revenue'))
-            ->groupBy('product_name')
+            ->select('order_items.product_name', DB::raw('SUM(order_items.quantity) as units_sold'), DB::raw('SUM(order_items.subtotal) as revenue'))
+            ->groupBy('order_items.product_name')
             ->orderByDesc('units_sold')
             ->limit($limit)
             ->get()
@@ -52,7 +52,7 @@ class ReportService
     public function customerStats(): array
     {
         return [
-            'total'   => User::where('role', 'customer')->count(),
+            'total' => User::where('role', 'customer')->count(),
             'new_today' => User::where('role', 'customer')->whereDate('created_at', today())->count(),
         ];
     }
