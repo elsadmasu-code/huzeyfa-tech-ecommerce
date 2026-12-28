@@ -9,7 +9,7 @@
 | Frontend | Vue 3.5 + Pinia + Vue Router 4 + Tailwind CSS 4 + Vite 6 |
 | Backend  | Laravel 13 (REST API) + Laravel Sanctum |
 | Database | SQLite (local) / PostgreSQL (cloud) |
-| Auth     | Laravel Sanctum (token-based) |
+| Auth     | Laravel Sanctum (SPA session-cookie auth) |
 
 ## Requirements
 
@@ -121,10 +121,46 @@ VITE_API_URL=https://your-api-domain.com
 
 ## Default Admin Account
 
-| Field    | Value |
-|----------|-------|
-| Email    | admin@huzeyfatech.com |
-| Password | Admin@12345 |
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env` before running seeders in production.
+
+| Field    | Env Var | Local Default |
+|----------|---------|---------------|
+| Email    | `ADMIN_EMAIL` | `admin@huzeyfatech.com` |
+| Password | `ADMIN_PASSWORD` | `Admin@12345` |
+
+## Authentication & Environment Variables
+
+Authentication uses **Laravel Sanctum SPA session cookies** (no `localStorage` bearer tokens).
+
+| Variable | Location | Purpose |
+|----------|----------|---------|
+| `FRONTEND_URL` | `backend/.env` | Allowed CORS origin (with `supports_credentials = true`) |
+| `SANCTUM_STATEFUL_DOMAINS` | `backend/.env` | Comma-separated SPA hostnames (e.g. `localhost:5173,localhost:8000`) |
+| `SESSION_DOMAIN` | `backend/.env` | Cookie domain (`null` locally, `.yourdomain.com` in production) |
+| `VITE_API_URL` | `frontend/.env` | Backend API origin (leave empty in dev to use Vite `/api` and `/sanctum` proxy) |
+
+## Roles & Permissions (Spatie RBAC)
+
+| Role | Access |
+|------|--------|
+| `admin` | Full access (all 23 permissions) |
+| `manager` | Dashboard, products (view/create/edit/inventory), categories (view/create/edit), orders (view/edit/manage status), customers (view/edit/toggle status), payments (view/verify), reports, reviews |
+| `support` | Orders (view/manage status), customers (view), reviews (view/moderate) |
+| `customer` | Storefront, cart, wishlist, own orders, product reviews |
+
+## Test & Quality Commands
+
+```bash
+# Backend
+cd backend
+php artisan test --compact
+vendor/bin/pint
+
+# Frontend
+cd frontend
+npm run type-check
+npm run build
+```
 
 ---
 

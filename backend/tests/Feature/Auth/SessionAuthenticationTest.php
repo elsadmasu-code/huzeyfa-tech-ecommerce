@@ -149,10 +149,10 @@ class SessionAuthenticationTest extends TestCase
         $user = User::factory()->create();
         $user->assignRole('customer');
 
-        $this->actingAs($user, 'web');
-        $this->assertAuthenticated('web');
-
-        $response = $this->postJson('/api/v1/logout');
+        $response = $this->actingAs($user, 'web')
+            ->withSession(['_token' => 'test-token'])
+            ->withHeaders(['Referer' => 'http://localhost'])
+            ->postJson('/api/v1/logout');
 
         $response->assertStatus(200);
         $this->assertGuest('web');
@@ -167,13 +167,16 @@ class SessionAuthenticationTest extends TestCase
         ]);
         $user->assignRole('customer');
 
+        $this->startSession();
         $initialSessionId = session()->getId();
 
-        $this->postJson('/api/v1/login', [
-            'email' => 'user@example.com',
-            'password' => 'password123',
-        ]);
+        $response = $this->withHeaders(['Referer' => 'http://localhost'])
+            ->postJson('/api/v1/login', [
+                'email' => 'user@example.com',
+                'password' => 'password123',
+            ]);
 
+        $response->assertStatus(200);
         $newSessionId = session()->getId();
 
         $this->assertNotEquals($initialSessionId, $newSessionId);

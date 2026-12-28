@@ -10,13 +10,16 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
+        $email = env('ADMIN_EMAIL', 'admin@huzeyfatech.com');
+        $password = env('ADMIN_PASSWORD', 'Admin@12345');
+
         $admin = User::updateOrCreate(
-            ['email' => 'admin@huzeyfatech.com'],
+            ['email' => $email],
             [
                 'name' => 'Huzeyfa Admin',
-                'email' => 'admin@huzeyfatech.com',
+                'email' => $email,
                 'phone' => '+251900000000',
-                'password' => Hash::make('Admin@12345'),
+                'password' => Hash::make($password),
                 'role' => 'admin',
                 'is_active' => true,
             ]

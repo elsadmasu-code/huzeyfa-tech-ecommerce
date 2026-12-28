@@ -56,32 +56,62 @@ Route::prefix('v1')->group(function () {
     });
 
     // ── Admin ─────────────────────────────────────────────────
-    Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
-        Route::get('dashboard', [DashboardController::class, 'index']);
+    Route::middleware(['auth:sanctum'])->prefix('admin')->group(function () {
+        Route::get('dashboard', [DashboardController::class, 'index'])
+            ->middleware('permission:view.dashboard');
 
         // Products
-        Route::apiResource('products', ProductManagementController::class);
+        Route::get('products', [ProductManagementController::class, 'index'])
+            ->middleware('permission:view.products');
+        Route::post('products', [ProductManagementController::class, 'store'])
+            ->middleware('permission:create.products');
+        Route::get('products/{product}', [ProductManagementController::class, 'show'])
+            ->middleware('permission:view.products');
+        Route::match(['put', 'patch'], 'products/{product}', [ProductManagementController::class, 'update'])
+            ->middleware('permission:edit.products');
+        Route::delete('products/{product}', [ProductManagementController::class, 'destroy'])
+            ->middleware('permission:delete.products');
 
         // Categories
-        Route::apiResource('categories', CategoryManagementController::class);
+        Route::get('categories', [CategoryManagementController::class, 'index'])
+            ->middleware('permission:view.categories');
+        Route::post('categories', [CategoryManagementController::class, 'store'])
+            ->middleware('permission:create.categories');
+        Route::get('categories/{category}', [CategoryManagementController::class, 'show'])
+            ->middleware('permission:view.categories');
+        Route::match(['put', 'patch'], 'categories/{category}', [CategoryManagementController::class, 'update'])
+            ->middleware('permission:edit.categories');
+        Route::delete('categories/{category}', [CategoryManagementController::class, 'destroy'])
+            ->middleware('permission:delete.categories');
 
         // Orders
-        Route::get('orders', [OrderManagementController::class, 'index']);
-        Route::get('orders/{order}', [OrderManagementController::class, 'show']);
-        Route::patch('orders/{order}/status', [OrderManagementController::class, 'updateStatus']);
+        Route::get('orders', [OrderManagementController::class, 'index'])
+            ->middleware('permission:view.orders');
+        Route::get('orders/{order}', [OrderManagementController::class, 'show'])
+            ->middleware('permission:view.orders');
+        Route::patch('orders/{order}/status', [OrderManagementController::class, 'updateStatus'])
+            ->middleware('permission:manage.order-status');
 
         // Inventory
-        Route::get('inventory', [InventoryController::class, 'index']);
-        Route::patch('inventory/{product}/adjust', [InventoryController::class, 'adjust']);
-        Route::get('inventory/{product}/movements', [InventoryController::class, 'movements']);
+        Route::get('inventory', [InventoryController::class, 'index'])
+            ->middleware('permission:manage.inventory');
+        Route::patch('inventory/{product}/adjust', [InventoryController::class, 'adjust'])
+            ->middleware('permission:manage.inventory');
+        Route::get('inventory/{product}/movements', [InventoryController::class, 'movements'])
+            ->middleware('permission:manage.inventory');
 
         // Payments
-        Route::get('payments', [PaymentManagementController::class, 'index']);
-        Route::patch('payments/{payment}/verify', [PaymentManagementController::class, 'verify']);
+        Route::get('payments', [PaymentManagementController::class, 'index'])
+            ->middleware('permission:view.payments');
+        Route::patch('payments/{payment}/verify', [PaymentManagementController::class, 'verify'])
+            ->middleware('permission:verify.payments');
 
         // Customers
-        Route::get('customers', [CustomerManagementController::class, 'index']);
-        Route::get('customers/{user}', [CustomerManagementController::class, 'show']);
-        Route::patch('customers/{user}/toggle-active', [CustomerManagementController::class, 'toggleActive']);
+        Route::get('customers', [CustomerManagementController::class, 'index'])
+            ->middleware('permission:view.customers');
+        Route::get('customers/{user}', [CustomerManagementController::class, 'show'])
+            ->middleware('permission:view.customers');
+        Route::patch('customers/{user}/toggle-active', [CustomerManagementController::class, 'toggleActive'])
+            ->middleware('permission:toggle.customer-status');
     });
 });
