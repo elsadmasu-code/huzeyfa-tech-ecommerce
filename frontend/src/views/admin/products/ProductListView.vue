@@ -2,7 +2,7 @@
   <div>
     <div class="flex justify-between items-center mb-6">
       <h1 class="text-2xl font-bold text-gray-800">Products</h1>
-      <RouterLink to="/admin/products/create" class="btn-primary">+ Add Product</RouterLink>
+      <RouterLink v-if="can('create.products')" to="/admin/products/create" class="btn-primary">+ Add Product</RouterLink>
     </div>
     <div class="card overflow-hidden">
       <table class="w-full text-sm">
@@ -22,8 +22,8 @@
             <td class="px-4 py-3" :class="p.stock <= 5 ? 'text-red-500 font-medium' : ''">{{ p.stock }}</td>
             <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs capitalize" :class="p.status==='published'?'bg-green-100 text-green-700':'bg-gray-100 text-gray-600'">{{ p.status }}</span></td>
             <td class="px-4 py-3 text-right">
-              <RouterLink :to="`/admin/products/${p.id}/edit`" class="text-blue-500 hover:underline mr-3">Edit</RouterLink>
-              <button @click="del(p)" class="text-red-400 hover:text-red-600">Delete</button>
+              <RouterLink v-if="can('edit.products')" :to="`/admin/products/${p.id}/edit`" class="text-blue-500 hover:underline mr-3">Edit</RouterLink>
+              <button v-if="can('delete.products')" @click="del(p)" class="text-red-400 hover:text-red-600">Delete</button>
             </td>
           </tr>
         </tbody>
@@ -34,6 +34,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
+import { useCan } from '@/composables/useCan'
+const { can } = useCan()
 const products = ref([])
 onMounted(async () => { const { data } = await api.get('/admin/products'); products.value = data.data.data })
 async function del(p) {

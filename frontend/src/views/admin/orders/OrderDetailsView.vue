@@ -17,7 +17,7 @@
           <span>Total</span><span class="text-blue-600">ETB {{ Number(order.total).toLocaleString() }}</span>
         </div>
       </div>
-      <div class="card p-5">
+      <div v-if="can('manage.order-status')" class="card p-5">
         <h2 class="font-semibold mb-3">Update Status</h2>
         <div class="flex gap-3">
           <select v-model="newStatus" class="border rounded-lg px-3 py-2 text-sm flex-1">
@@ -34,6 +34,8 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '@/services/api'
 import { useNotificationStore } from '@/stores/notificationStore'
+import { useCan } from '@/composables/useCan'
+const { can } = useCan()
 const route     = useRoute(); const notify = useNotificationStore()
 const order     = ref(null); const newStatus = ref('')
 const statuses  = ['confirmed','processing','shipped','delivered','cancelled']

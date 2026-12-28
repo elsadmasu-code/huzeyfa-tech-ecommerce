@@ -14,7 +14,7 @@
             <td class="px-4 py-3 font-medium">ETB {{ Number(p.amount).toLocaleString() }}</td>
             <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs capitalize" :class="p.status==='paid'?'bg-green-100 text-green-700':p.status==='failed'?'bg-red-100 text-red-700':'bg-yellow-100 text-yellow-700'">{{ p.status }}</span></td>
             <td class="px-4 py-3 text-center">
-              <div v-if="p.status === 'pending'" class="flex gap-1 justify-center">
+              <div v-if="p.status === 'pending' && can('verify.payments')" class="flex gap-1 justify-center">
                 <button @click="verify(p, true)" class="bg-green-500 text-white text-xs px-2 py-1 rounded">Approve</button>
                 <button @click="verify(p, false)" class="bg-red-500 text-white text-xs px-2 py-1 rounded">Reject</button>
               </div>
@@ -30,6 +30,8 @@
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
 import { useNotificationStore } from '@/stores/notificationStore'
+import { useCan } from '@/composables/useCan'
+const { can } = useCan()
 const payments = ref([]); const notify = useNotificationStore()
 onMounted(async () => { const { data } = await api.get('/admin/payments'); payments.value = data.data.data })
 async function verify(p, approve) {
