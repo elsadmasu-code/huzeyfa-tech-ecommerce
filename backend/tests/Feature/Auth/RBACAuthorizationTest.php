@@ -138,13 +138,73 @@ class RBACAuthorizationTest extends TestCase
     public function test_revoked_permission_denies_access(): void
     {
         $user = User::factory()->create();
-        $user->assignRole('admin');
+        $user->assignRole('customer');
+        $user->givePermissionTo('delete.products');
 
         $this->assertTrue($user->can('delete.products'));
 
-        // Revoke specific permission
+        // Revoke direct permission and clear Spatie permission cache
         $user->revokePermissionTo('delete.products');
+        app()->make(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $this->assertFalse($user->fresh()->can('delete.products'));
+    }
+
+    public function test_manager_gets_403_on_delete_products(): void
+    {
+        $manager = User::factory()->create();
+        $manager->assignRole('manager');
+
+        $response = $this->actingAs($manager, 'web')
+            ->deleteJson('/api/v1/admin/products/1');
+
+        $response->assertStatus(403);
+    }
+
+    public function test_support_can_view_orders_but_not_edit_products(): void
+    {
+        $support = User::factory()->create();
+        $support->assignRole('support');
+
+        $this->actingAs($support, 'web')
+            ->getJson('/api/v1/admin/orders')
+            ->assertStatus(200);
+
+        $this->actingAs($support, 'web')
+            ->putJson('/api/v1/admin/products/1', ['name' => 'Updated'])
+            ->assertStatus(403);
+    }
+
+    public function test_customer_is_blocked_from_admin_routes(): void
+    {
+        $customer = User::factory()->create();
+        $customer->assignRole('customer');
+
+        $this->actingAs($customer, 'web')
+            ->getJson('/api/v1/admin/dashboard')
+            ->assertStatus(403);
+
+        $this->actingAs($customer, 'web')
+            ->getJson('/api/v1/admin/products')
+            ->assertStatus(403);
+
+        $this->actingAs($customer, 'web')
+            ->getJson('/api/v1/admin/orders')
+            ->assertStatus(403);
+    }
+
+    public function test_forbidden_response_does_not_invalidate_session(): void
+    {
+        $customer = User::factory()->create();
+        $customer->assignRole('customer');
+
+        $this->actingAs($customer, 'web')
+            ->getJson('/api/v1/admin/dashboard')
+            ->assertStatus(403);
+
+        $this->actingAs($customer, 'web')
+            ->getJson('/api/v1/me')
+            ->assertStatus(200)
+            ->assertJson(['data' => ['id' => $customer->id]]);
     }
 }
